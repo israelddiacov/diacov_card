@@ -1395,3 +1395,218 @@ body.effects-paused .object-contour {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   EASTER EGG ARCADE DIALOG (PRINCEJS & TETRIS ASCII)
+   ========================================================================== */
+dialog.easter-egg-dialog {
+  margin: auto;
+  padding: 0;
+  border: 2px solid var(--warm-mustard);
+  border-radius: var(--radius-lg);
+  background: var(--hud-card-glass);
+  color: var(--text-main);
+  max-width: 96vw;
+  max-height: 94vh;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92), var(--shadow-mustard);
+}
+
+dialog.easter-egg-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.easter-egg-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.easter-egg-dialog::backdrop {
+  background: rgba(10, 6, 4, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.easter-egg-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: 94vh;
+  min-width: 0;
+}
+
+.easter-egg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  background: rgba(18, 11, 7, 0.95);
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.easter-egg-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.easter-egg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(233, 168, 37, 0.16);
+  border: 1px solid rgba(233, 168, 37, 0.5);
+  color: var(--warm-mustard-bright);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.easter-egg-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fffaf5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.easter-egg-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.easter-egg-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.easter-egg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--hud-border);
+  background: rgba(231, 111, 81, 0.14);
+  color: var(--warm-mustard-bright);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.easter-egg-action-btn:hover,
+.easter-egg-action-btn.active {
+  background: var(--warm-mustard);
+  border-color: var(--warm-mustard);
+  color: #140d09;
+}
+
+.easter-egg-stage {
+  position: relative;
+  overflow: auto;
+  background: #000000;
+}
+
+.easter-egg-stage--prince {
+  width: min(92vw, calc(80vh * 1.6), 960px);
+  aspect-ratio: 640 / 400;
+  background: #000000;
+  overflow: hidden;
+}
+
+.easter-egg-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000000;
+}
+
+.easter-egg-stage--tetris {
+  background: #090c10;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.tetris-ascii-screen {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(8.5px, 1.45vw, 15px);
+  line-height: 1.22;
+  color: #e2e8f0;
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+  text-shadow: 0 0 8px rgba(148, 163, 184, 0.18);
+}
+
+.tetris-ascii-screen .t-title { color: #38bdf8; font-weight: 700; }
+.tetris-ascii-screen .t-dim { color: #475569; }
+.tetris-ascii-screen .t-bold { color: #f8fafc; font-weight: 700; }
+.tetris-ascii-screen .t-b2b { color: #facc15; font-weight: 700; }
+.tetris-ascii-screen .t-overlay { color: #ffffff; font-weight: 700; background: rgba(15, 23, 42, 0.92); }
+.tetris-ascii-screen .t-I { color: #22d3ee; }
+.tetris-ascii-screen .t-O { color: #facc15; }
+.tetris-ascii-screen .t-T { color: #e879f9; }
+.tetris-ascii-screen .t-S { color: #4ade80; }
+.tetris-ascii-screen .t-Z { color: #f87171; }
+.tetris-ascii-screen .t-J { color: #60a5fa; }
+.tetris-ascii-screen .t-L { color: #fb923c; }
+
+.tetris-touch-controls {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.tetris-touch-btn {
+  min-width: 46px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tetris-touch-btn:active {
+  background: var(--warm-mustard);
+  color: #140d09;
+  border-color: var(--warm-mustard);
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .tetris-touch-controls {
+    display: flex;
+  }
+  .easter-egg-hint {
+    display: none;
+  }
+}

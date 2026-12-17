@@ -236,6 +236,7 @@
     initCalibratorInteractions();
     initForms();
     initKeyboardShortcuts();
+    initEasterEggs();
     initServiceWorker();
   });
 
@@ -1214,6 +1215,8 @@
   function initKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const easterEggDlg = document.getElementById('easterEggDialog');
+        if (easterEggDlg && easterEggDlg.open) return;
         closeObjectModal();
         closePortfolioModal();
         closeMiniModal('qrModal');
@@ -1499,6 +1502,266 @@
         console.warn('ServiceWorker skipped:', err);
       });
     }
+  }
+
+  /* ==========================================================================
+     12. EASTER EGGS SECRETOS ("prince" e "tetris")
+     ========================================================================== */
+  let activeTetrisInstance = null;
+  let activePrinceIframe = null;
+  let tetrisScriptPromise = null;
+  let wasEffectsPausedBeforeEasterEgg = false;
+  let currentEasterEggSession = 0;
+
+  function loadTetrisScript() {
+    if (window.DiacovAsciiTetris) {
+      return Promise.resolve(window.DiacovAsciiTetris);
+    }
+    if (tetrisScriptPromise) return tetrisScriptPromise;
+
+    tetrisScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = './games/tetris/tetris.js';
+      script.async = true;
+      script.onload = () => {
+        if (window.DiacovAsciiTetris) {
+          resolve(window.DiacovAsciiTetris);
+        } else {
+          tetrisScriptPromise = null;
+          reject(new Error('DiacovAsciiTetris unavailable after load'));
+        }
+      };
+      script.onerror = () => {
+        tetrisScriptPromise = null;
+        reject(new Error('Failed to load games/tetris/tetris.js'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return tetrisScriptPromise;
+  }
+
+  function closeExistingCardOverlays() {
+    closeObjectModal();
+    closePortfolioModal();
+    closeMiniModal('qrModal');
+    closeMiniModal('leadsModal');
+    const cal = document.getElementById('calibratorPanel');
+    if (cal && cal.classList.contains('active')) {
+      cal.classList.remove('active');
+      updateCalibratorHandles();
+    }
+    if (autoTourTimer) stopAutoTour();
+  }
+
+  function initEasterEggs() {
+    const dialog = document.getElementById('easterEggDialog');
+    const stage = document.getElementById('easterEggStage');
+    const titleEl = document.getElementById('easterEggTitle');
+    const badgeEl = document.getElementById('easterEggBadge');
+    const hintEl = document.getElementById('easterEggHint');
+    const monoBtn = document.getElementById('easterEggMonoBtn');
+    const closeBtn = document.getElementById('easterEggCloseBtn');
+    if (!dialog || !stage) return;
+
+    // Fallback de light-dismiss para navegadores sem suporte nativo a closedby="any" (ex.: Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e, dialog);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e, dialog)) {
+          dialog.close();
+        }
+        pressedOutside = false;
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => dialog.close());
+    }
+
+    if (monoBtn) {
+      monoBtn.addEventListener('click', () => {
+        if (!activeTetrisInstance) return;
+        const colorOn = activeTetrisInstance.toggleColor();
+        monoBtn.classList.toggle('active', !colorOn);
+        monoBtn.innerHTML = colorOn
+          ? '<i class="fas fa-terminal"></i> Mono'
+          : '<i class="fas fa-palette"></i> Cor';
+      });
+    }
+
+    window.addEventListener('message', (e) => {
+      if (
+        dialog.open &&
+        activePrinceIframe &&
+        e.source === activePrinceIframe.contentWindow &&
+        e.data &&
+        e.data.type === 'diacov-easter-egg-close'
+      ) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      dialog.returnValue = '';
+      currentEasterEggSession++;
+
+      if (activeTetrisInstance) {
+        activeTetrisInstance.destroy();
+        activeTetrisInstance = null;
+      }
+      if (activePrinceIframe) {
+        activePrinceIframe.src = 'about:blank';
+        activePrinceIframe = null;
+      }
+      stage.innerHTML = '';
+      stage.className = 'easter-egg-stage';
+      if (monoBtn) monoBtn.hidden = true;
+
+      effectsPaused = wasEffectsPausedBeforeEasterEgg;
+      updateEffectsButtonUI();
+    });
+
+    async function openEasterEgg(gameKey) {
+      if (dialog.open) return;
+
+      closeExistingCardOverlays();
+      wasEffectsPausedBeforeEasterEgg = effectsPaused;
+      effectsPaused = true;
+      updateEffectsButtonUI();
+
+      const sessionId = ++currentEasterEggSession;
+      stage.innerHTML = '';
+      stage.className = 'easter-egg-stage';
+
+      if (gameKey === 'prince') {
+        if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-dungeon"></i> EASTER EGG';
+        if (titleEl) titleEl.textContent = 'Prince of Persia (1989)';
+        if (hintEl) hintEl.textContent = 'Setas + Shift • Espaço (tempo) • Esc sair';
+        if (monoBtn) monoBtn.hidden = true;
+
+        stage.classList.add('easter-egg-stage--prince');
+        const iframe = document.createElement('iframe');
+        iframe.className = 'easter-egg-iframe';
+        iframe.src = 'games/prince/index.html';
+        iframe.title = 'Prince of Persia';
+        iframe.allow = 'autoplay';
+        iframe.addEventListener('load', () => {
+          try {
+            iframe.contentWindow?.focus();
+          } catch (_) {}
+        });
+        stage.appendChild(iframe);
+        activePrinceIframe = iframe;
+
+        dialog.showModal();
+        showToast('Easter egg desbloqueado: Prince of Persia!', 'success');
+        return;
+      }
+
+      if (gameKey === 'tetris') {
+        if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-terminal"></i> EASTER EGG';
+        if (titleEl) titleEl.textContent = 'TETRIS (ASCII)';
+        if (hintEl) hintEl.textContent = 'Setas/WASD • Espaço (Drop) • C (Hold) • Esc sair';
+        if (monoBtn) {
+          monoBtn.hidden = false;
+          monoBtn.classList.remove('active');
+          monoBtn.innerHTML = '<i class="fas fa-terminal"></i> Mono';
+        }
+
+        stage.classList.add('easter-egg-stage--tetris');
+        const pre = document.createElement('pre');
+        pre.className = 'tetris-ascii-screen';
+        pre.textContent = 'Carregando Tetris ASCII...';
+        stage.appendChild(pre);
+
+        dialog.showModal();
+
+        try {
+          const tetrisApi = await loadTetrisScript();
+          if (!dialog.open || sessionId !== currentEasterEggSession) return;
+
+          const touchBar = document.createElement('div');
+          touchBar.className = 'tetris-touch-controls';
+          const touchButtons = [
+            ['left', '◀'],
+            ['rotateCw', '↻'],
+            ['down', '▼'],
+            ['right', '▶'],
+            ['hardDrop', 'DROP'],
+            ['hold', 'HOLD'],
+            ['pause', 'P'],
+            ['restart', 'R']
+          ];
+          for (const [act, label] of touchButtons) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tetris-touch-btn';
+            btn.textContent = label;
+            btn.addEventListener('click', () => {
+              activeTetrisInstance?.action(act);
+            });
+            touchBar.appendChild(btn);
+          }
+          stage.appendChild(touchBar);
+
+          activeTetrisInstance = tetrisApi.mount(pre, {
+            onQuit: () => dialog.close()
+          });
+          showToast('Easter egg desbloqueado: Tetris (ASCII)!', 'success');
+        } catch (err) {
+          console.error(err);
+          if (dialog.open && sessionId === currentEasterEggSession) {
+            pre.textContent = 'Erro ao carregar o Tetris ASCII.';
+          }
+        }
+      }
+    }
+
+    // Detector de palavras secretas ("prince" e "tetris") fora de campos editáveis
+    let secretBuffer = '';
+    let secretResetTimer = null;
+
+    document.addEventListener('keydown', (e) => {
+      if (dialog.open) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (!e.key || e.key.length !== 1 || !/^[a-zA-Z]$/.test(e.key)) return;
+
+      secretBuffer = (secretBuffer + e.key.toLowerCase()).slice(-12);
+      clearTimeout(secretResetTimer);
+      secretResetTimer = setTimeout(() => {
+        secretBuffer = '';
+      }, 2500);
+
+      if (secretBuffer.endsWith('prince')) {
+        secretBuffer = '';
+        clearTimeout(secretResetTimer);
+        openEasterEgg('prince');
+      } else if (secretBuffer.endsWith('tetris')) {
+        secretBuffer = '';
+        clearTimeout(secretResetTimer);
+        openEasterEgg('tetris');
+      }
+    });
   }
 
 })();

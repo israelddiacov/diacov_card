@@ -553,6 +553,26 @@
     </div>
   </div>
 
+  <!-- Easter Egg Arcade Modal (Lazy-loaded PrinceJS & ASCII Tetris) -->
+  <dialog id="easterEggDialog" class="easter-egg-dialog" closedby="any" aria-labelledby="easterEggTitle">
+    <div class="easter-egg-shell">
+      <header class="easter-egg-header">
+        <div class="easter-egg-heading">
+          <span class="easter-egg-badge" id="easterEggBadge"><i class="fas fa-gamepad"></i> EASTER EGG</span>
+          <h1 id="easterEggTitle" class="easter-egg-title">Arcade</h1>
+        </div>
+        <div class="easter-egg-header-actions">
+          <span class="easter-egg-hint" id="easterEggHint"></span>
+          <button type="button" id="easterEggMonoBtn" class="easter-egg-action-btn" hidden title="Alternar cor / ASCII monocromático">
+            <i class="fas fa-terminal"></i> Mono
+          </button>
+          <button type="button" id="easterEggCloseBtn" class="modal-close-icon" aria-label="Fechar jogo" autofocus>&times;</button>
+        </div>
+      </header>
+      <div class="easter-egg-stage" id="easterEggStage"></div>
+    </div>
+  </dialog>
+
   <!-- Prateleira de Toasts -->
   <div class="toast-shelf" id="toastShelf"></div>
 
