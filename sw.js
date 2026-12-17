@@ -1,5 +1,5 @@
 // Service Worker para Cache e Funcionamento Offline do Cartão Digital Diacov
-const CACHE_NAME = 'diacov-card-v5';
+const CACHE_NAME = 'diacov-card-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -35,9 +35,27 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first para garantir atualizações imediatas no GitHub Pages, com fallback offline
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok) {
+          const isCoreAsset = ASSETS.some((asset) => {
+            const resolved = new URL(asset, self.location.href).pathname;
+            return resolved === url.pathname;
+          });
+          if (isCoreAsset) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

@@ -53,8 +53,33 @@
   <body oncontextmenu="return false;">
     <div class="game" id="gameContainer"></div>
     <script type="text/javascript">
+      window.addEventListener("error", (e) => {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: "diacov-prince-error", message: e.message || "Erro ao carregar PrinceJS" },
+              "*"
+            );
+          }
+        } catch (_) {}
+      });
+
       window.onload = () => {
-        let game = new Phaser.Game(640, 400, Phaser.AUTO, "gameContainer", null, false, false);
+        if (window.location.protocol === "file:") {
+          const el = document.getElementById("gameContainer");
+          if (el) {
+            el.innerHTML =
+              '<div style="color:#ffc83b;font-family:monospace;padding:24px;text-align:center;line-height:1.6">' +
+              "PrinceJS requer servidor HTTP/HTTPS (navegadores bloqueiam assets locais via file://)." +
+              "</div>";
+          }
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "diacov-prince-ready" }, "*");
+          }
+          return;
+        }
+
+        let game = new Phaser.Game(640, 400, Phaser.CANVAS, "gameContainer", null, false, false);
         game.state.add("Boot", PrinceJS.Boot);
         game.state.add("Preloader", PrinceJS.Preloader);
         game.state.add("Game", PrinceJS.Game);

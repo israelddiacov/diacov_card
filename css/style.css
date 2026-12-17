@@ -1518,6 +1518,10 @@ dialog.easter-egg-dialog::backdrop {
   color: #140d09;
 }
 
+.easter-egg-action-btn[hidden] {
+  display: none;
+}
+
 .easter-egg-stage {
   position: relative;
   overflow: auto;
@@ -1526,9 +1530,41 @@ dialog.easter-egg-dialog::backdrop {
 
 .easter-egg-stage--prince {
   width: min(92vw, calc(80vh * 1.6), 960px);
+  height: min(80vh, calc(92vw * 0.625), 600px);
   aspect-ratio: 640 / 400;
+  flex-shrink: 0;
   background: #000000;
   overflow: hidden;
+}
+
+.easter-egg-loading,
+.easter-egg-notice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(9, 12, 16, 0.94);
+  color: var(--warm-mustard-bright);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  z-index: 2;
+}
+
+.easter-egg-notice {
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+
+.easter-egg-notice a {
+  color: var(--warm-mustard-bright);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .easter-egg-iframe {

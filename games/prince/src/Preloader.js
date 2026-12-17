@@ -91,6 +91,12 @@ PrinceJS.Preloader.prototype = {
   create: function () {
     this.text.setText("Press to Start");
 
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "diacov-prince-ready" }, "*");
+      }
+    } catch (_) {}
+
     this.input.keyboard.onDownCallback = this.start.bind(this);
     this.game.input.onDown.addOnce(() => {
       this.game.sound.context.resume();

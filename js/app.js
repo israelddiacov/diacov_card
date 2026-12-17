@@ -1599,13 +1599,27 @@
 
     window.addEventListener('message', (e) => {
       if (
-        dialog.open &&
-        activePrinceIframe &&
-        e.source === activePrinceIframe.contentWindow &&
-        e.data &&
-        e.data.type === 'diacov-easter-egg-close'
+        !dialog.open ||
+        !activePrinceIframe ||
+        e.source !== activePrinceIframe.contentWindow ||
+        !e.data
       ) {
+        return;
+      }
+
+      if (e.data.type === 'diacov-easter-egg-close') {
         dialog.close();
+      } else if (e.data.type === 'diacov-prince-ready') {
+        const loadingEl = document.getElementById('princeLoadingOverlay');
+        if (loadingEl) loadingEl.remove();
+        try {
+          activePrinceIframe.contentWindow?.focus();
+        } catch (_) {}
+      } else if (e.data.type === 'diacov-prince-error') {
+        const loadingEl = document.getElementById('princeLoadingOverlay');
+        if (loadingEl) {
+          loadingEl.textContent = 'Erro ao iniciar Prince of Persia: ' + (e.data.message || 'falha inesperada');
+        }
       }
     });
 
@@ -1648,20 +1662,46 @@
         if (monoBtn) monoBtn.hidden = true;
 
         stage.classList.add('easter-egg-stage--prince');
+        dialog.showModal();
+
+        if (window.location.protocol === 'file:') {
+          const notice = document.createElement('div');
+          notice.className = 'easter-egg-notice';
+          notice.innerHTML =
+            '<strong>Prince of Persia requer HTTP/HTTPS</strong>' +
+            '<span>Navegadores bloqueiam o carregamento de assets locais via <code>file://</code>.</span>' +
+            '<a href="https://israelddiacov.github.io/diacov_card/" target="_blank" rel="noopener">Abrir no GitHub Pages</a>';
+          stage.appendChild(notice);
+          return;
+        }
+
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'easter-egg-loading';
+        loadingEl.id = 'princeLoadingOverlay';
+        loadingEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Carregando Prince of Persia...</span>';
+        stage.appendChild(loadingEl);
+
         const iframe = document.createElement('iframe');
         iframe.className = 'easter-egg-iframe';
         iframe.src = 'games/prince/index.html';
         iframe.title = 'Prince of Persia';
+        iframe.width = '640';
+        iframe.height = '400';
         iframe.allow = 'autoplay';
         iframe.addEventListener('load', () => {
           try {
             iframe.contentWindow?.focus();
           } catch (_) {}
+          setTimeout(() => {
+            if (dialog.open && sessionId === currentEasterEggSession) {
+              const overlay = document.getElementById('princeLoadingOverlay');
+              if (overlay) overlay.remove();
+            }
+          }, 5000);
         });
         stage.appendChild(iframe);
         activePrinceIframe = iframe;
 
-        dialog.showModal();
         showToast('Easter egg desbloqueado: Prince of Persia!', 'success');
         return;
       }
