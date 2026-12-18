@@ -1505,10 +1505,10 @@
   }
 
   /* ==========================================================================
-     12. EASTER EGGS SECRETOS ("prince" e "tetris")
+     12. EASTER EGGS SECRETOS ("prince", "tetris", "karateka", "pacman" e "mario")
      ========================================================================== */
   let activeTetrisInstance = null;
-  let activePrinceIframe = null;
+  let activeGameIframe = null;
   let tetrisScriptPromise = null;
   let wasEffectsPausedBeforeEasterEgg = false;
   let currentEasterEggSession = 0;
@@ -1600,8 +1600,8 @@
     window.addEventListener('message', (e) => {
       if (
         !dialog.open ||
-        !activePrinceIframe ||
-        e.source !== activePrinceIframe.contentWindow ||
+        !activeGameIframe ||
+        e.source !== activeGameIframe.contentWindow ||
         !e.data
       ) {
         return;
@@ -1613,12 +1613,45 @@
         const loadingEl = document.getElementById('princeLoadingOverlay');
         if (loadingEl) loadingEl.remove();
         try {
-          activePrinceIframe.contentWindow?.focus();
+          activeGameIframe.contentWindow?.focus();
         } catch (_) {}
       } else if (e.data.type === 'diacov-prince-error') {
         const loadingEl = document.getElementById('princeLoadingOverlay');
         if (loadingEl) {
           loadingEl.textContent = 'Erro ao iniciar Prince of Persia: ' + (e.data.message || 'falha inesperada');
+        }
+      } else if (e.data.type === 'diacov-karateka-ready') {
+        const loadingEl = document.getElementById('karatekaLoadingOverlay');
+        if (loadingEl) loadingEl.remove();
+        try {
+          activeGameIframe.contentWindow?.focus();
+        } catch (_) {}
+      } else if (e.data.type === 'diacov-karateka-error') {
+        const loadingEl = document.getElementById('karatekaLoadingOverlay');
+        if (loadingEl) {
+          loadingEl.textContent = 'Erro ao iniciar Karateka: ' + (e.data.message || 'falha inesperada');
+        }
+      } else if (e.data.type === 'diacov-pacman-ready') {
+        const loadingEl = document.getElementById('pacmanLoadingOverlay');
+        if (loadingEl) loadingEl.remove();
+        try {
+          activeGameIframe.contentWindow?.focus();
+        } catch (_) {}
+      } else if (e.data.type === 'diacov-pacman-error') {
+        const loadingEl = document.getElementById('pacmanLoadingOverlay');
+        if (loadingEl) {
+          loadingEl.textContent = 'Erro ao iniciar Pac-Man: ' + (e.data.message || 'falha inesperada');
+        }
+      } else if (e.data.type === 'diacov-mario-ready') {
+        const loadingEl = document.getElementById('marioLoadingOverlay');
+        if (loadingEl) loadingEl.remove();
+        try {
+          activeGameIframe.contentWindow?.focus();
+        } catch (_) {}
+      } else if (e.data.type === 'diacov-mario-error') {
+        const loadingEl = document.getElementById('marioLoadingOverlay');
+        if (loadingEl) {
+          loadingEl.textContent = 'Erro ao iniciar Super Mario Bros: ' + (e.data.message || 'falha inesperada');
         }
       }
     });
@@ -1631,9 +1664,9 @@
         activeTetrisInstance.destroy();
         activeTetrisInstance = null;
       }
-      if (activePrinceIframe) {
-        activePrinceIframe.src = 'about:blank';
-        activePrinceIframe = null;
+      if (activeGameIframe) {
+        activeGameIframe.src = 'about:blank';
+        activeGameIframe = null;
       }
       stage.innerHTML = '';
       stage.className = 'easter-egg-stage';
@@ -1700,9 +1733,123 @@
           }, 5000);
         });
         stage.appendChild(iframe);
-        activePrinceIframe = iframe;
+        activeGameIframe = iframe;
 
         showToast('Easter egg desbloqueado: Prince of Persia!', 'success');
+        return;
+      }
+
+      if (gameKey === 'karateka') {
+        if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-fist-raised"></i> EASTER EGG';
+        if (titleEl) titleEl.textContent = 'Karateka (1984)';
+        if (hintEl) hintEl.textContent = 'Setas • Espaço (postura) • Q/A/Z soco • W/S/X chute • B reverência • P pausa • Esc sair';
+        if (monoBtn) monoBtn.hidden = true;
+
+        stage.classList.add('easter-egg-stage--karateka');
+        dialog.showModal();
+
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'easter-egg-loading';
+        loadingEl.id = 'karatekaLoadingOverlay';
+        loadingEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Carregando Karateka...</span>';
+        stage.appendChild(loadingEl);
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'easter-egg-iframe';
+        iframe.src = 'games/karateka/index.html';
+        iframe.title = 'Karateka';
+        iframe.allow = 'autoplay; fullscreen';
+        iframe.addEventListener('load', () => {
+          try {
+            iframe.contentWindow?.focus();
+          } catch (_) {}
+          setTimeout(() => {
+            if (dialog.open && sessionId === currentEasterEggSession) {
+              const overlay = document.getElementById('karatekaLoadingOverlay');
+              if (overlay) overlay.remove();
+            }
+          }, 5000);
+        });
+        stage.appendChild(iframe);
+        activeGameIframe = iframe;
+
+        showToast('Easter egg desbloqueado: Karateka!', 'success');
+        return;
+      }
+
+      if (gameKey === 'pacman') {
+        if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-ghost"></i> EASTER EGG';
+        if (titleEl) titleEl.textContent = 'Pac-Man (1980)';
+        if (hintEl) hintEl.textContent = 'Setas/Swipe • End (pausa) • Esc (menu interno)';
+        if (monoBtn) monoBtn.hidden = true;
+
+        stage.classList.add('easter-egg-stage--pacman');
+        dialog.showModal();
+
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'easter-egg-loading';
+        loadingEl.id = 'pacmanLoadingOverlay';
+        loadingEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Carregando Pac-Man...</span>';
+        stage.appendChild(loadingEl);
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'easter-egg-iframe';
+        iframe.src = 'games/pacman/index.html';
+        iframe.title = 'Pac-Man';
+        iframe.allow = 'autoplay';
+        iframe.addEventListener('load', () => {
+          try {
+            iframe.contentWindow?.focus();
+          } catch (_) {}
+          setTimeout(() => {
+            if (dialog.open && sessionId === currentEasterEggSession) {
+              const overlay = document.getElementById('pacmanLoadingOverlay');
+              if (overlay) overlay.remove();
+            }
+          }, 5000);
+        });
+        stage.appendChild(iframe);
+        activeGameIframe = iframe;
+
+        showToast('Easter egg desbloqueado: Pac-Man!', 'success');
+        return;
+      }
+
+      if (gameKey === 'mario') {
+        if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-star"></i> EASTER EGG';
+        if (titleEl) titleEl.textContent = 'Super Mario Bros (1985)';
+        if (hintEl) hintEl.textContent = 'Setas/WASD • Espaço (pulo) • Shift (correr/fogo) • P pausa • M som • Esc sair';
+        if (monoBtn) monoBtn.hidden = true;
+
+        stage.classList.add('easter-egg-stage--mario');
+        dialog.showModal();
+
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'easter-egg-loading';
+        loadingEl.id = 'marioLoadingOverlay';
+        loadingEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Carregando Super Mario Bros...</span>';
+        stage.appendChild(loadingEl);
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'easter-egg-iframe';
+        iframe.src = 'games/mario/mario.html';
+        iframe.title = 'Super Mario Bros';
+        iframe.allow = 'autoplay';
+        iframe.addEventListener('load', () => {
+          try {
+            iframe.contentWindow?.focus();
+          } catch (_) {}
+          setTimeout(() => {
+            if (dialog.open && sessionId === currentEasterEggSession) {
+              const overlay = document.getElementById('marioLoadingOverlay');
+              if (overlay) overlay.remove();
+            }
+          }, 5000);
+        });
+        stage.appendChild(iframe);
+        activeGameIframe = iframe;
+
+        showToast('Easter egg desbloqueado: Super Mario Bros!', 'success');
         return;
       }
 
@@ -1765,7 +1912,7 @@
       }
     }
 
-    // Detector de palavras secretas ("prince" e "tetris") fora de campos editáveis
+    // Detector de palavras secretas ("prince", "tetris", "karateka", "pacman" e "mario") fora de campos editáveis
     let secretBuffer = '';
     let secretResetTimer = null;
 
@@ -1800,6 +1947,18 @@
         secretBuffer = '';
         clearTimeout(secretResetTimer);
         openEasterEgg('tetris');
+      } else if (secretBuffer.endsWith('karateka')) {
+        secretBuffer = '';
+        clearTimeout(secretResetTimer);
+        openEasterEgg('karateka');
+      } else if (secretBuffer.endsWith('pacman')) {
+        secretBuffer = '';
+        clearTimeout(secretResetTimer);
+        openEasterEgg('pacman');
+      } else if (secretBuffer.endsWith('mario')) {
+        secretBuffer = '';
+        clearTimeout(secretResetTimer);
+        openEasterEgg('mario');
       }
     });
   }

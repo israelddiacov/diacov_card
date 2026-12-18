@@ -1398,7 +1398,7 @@ body.effects-paused .object-contour {
 
 
 /* ==========================================================================
-   EASTER EGG ARCADE DIALOG (PRINCEJS & TETRIS ASCII)
+   EASTER EGG ARCADE DIALOG (PRINCEJS, TETRIS ASCII, KARATEKA, PAC-MAN & MARIO)
    ========================================================================== */
 dialog.easter-egg-dialog {
   margin: auto;
@@ -1537,6 +1537,31 @@ dialog.easter-egg-dialog::backdrop {
   overflow: hidden;
 }
 
+.easter-egg-stage--karateka {
+  width: min(92vw, calc(80vh * 1.3333), 860px);
+  height: min(82vh, calc(92vw * 0.85), 680px);
+  flex-shrink: 0;
+  background: #000000;
+  overflow: hidden;
+}
+
+.easter-egg-stage--pacman {
+  width: min(92vw, calc(82vh * 0.8), 540px);
+  height: min(82vh, calc(92vw * 1.25), 680px);
+  flex-shrink: 0;
+  background: #000000;
+  overflow: hidden;
+}
+
+.easter-egg-stage--mario {
+  width: min(94vw, calc(82vh * 1.6), 960px);
+  height: min(82vh, calc(94vw * 0.625), 600px);
+  min-height: 360px;
+  flex-shrink: 0;
+  background: #000000;
+  overflow: hidden;
+}
+
 .easter-egg-loading,
 .easter-egg-notice {
   position: absolute;
@@ -1639,6 +1664,18 @@ dialog.easter-egg-dialog::backdrop {
 }
 
 @media (pointer: coarse), (max-width: 768px) {
+  .easter-egg-stage--karateka {
+    width: 94vw;
+    height: min(84vh, 720px);
+  }
+  .easter-egg-stage--pacman {
+    width: 94vw;
+    height: min(82vh, 660px);
+  }
+  .easter-egg-stage--mario {
+    width: 94vw;
+    height: min(76vh, 480px);
+  }
   .tetris-touch-controls {
     display: flex;
   }

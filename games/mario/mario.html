@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Screen Mario</title>
+
+    <link href="mario.css" rel="stylesheet">
+    <link href="Fonts/stylesheet.css" rel="stylesheet">
+
+    <script src="data.js"></script>
+    <script src="editor.js"></script>
+    <script src="gamepad.js"></script>
+    <script src="generator.js"></script>
+    <script src="library.js"></script>
+    <script src="load.js"></script>
+    <script src="maps.js"></script>
+    <script src="mario.js"></script>
+    <script src="sprites.js"></script>
+    <script src="things.js"></script>
+    <script src="toned.js"></script>
+    <script src="triggers.js"></script>
+    <script src="upkeep.js"></script>
+    <script src="utility.js"></script>
+
+    <!-- Refactored libraries/frameworks under /src -->
+    <script src="src/AudioPlayr/AudioPlayr.js"></script>
+    <script src="src/TimeHandlr/TimeHandlr.js"></script>
+    <script src="src/QuadsKeepr/QuadsKeepr.js"></script>
+
+    <script>
+      window.addEventListener("error", function(e) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: "diacov-mario-error", message: e.message || "Erro ao carregar Super Mario Bros" },
+              "*"
+            );
+          }
+        } catch (_) {}
+      });
+
+      window.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: "diacov-easter-egg-close" }, "*");
+          return;
+        }
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(e.key) !== -1) {
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener("load", function() {
+        FullScreenMario();
+
+        var unlockAudio = function() {
+          try {
+            if (window.AudioPlayer && !window.muted) {
+              AudioPlayer.resumeTheme();
+            }
+          } catch (_) {}
+          window.removeEventListener("keydown", unlockAudio);
+          window.removeEventListener("pointerdown", unlockAudio);
+        };
+        window.addEventListener("keydown", unlockAudio, { once: true });
+        window.addEventListener("pointerdown", unlockAudio, { once: true });
+
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "diacov-mario-ready" }, "*");
+          }
+        } catch (_) {}
+      });
+    </script>
+</head>
+<body oncontextmenu="return false;">
+</body>
+</html>

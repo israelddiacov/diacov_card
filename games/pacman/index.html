@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pac-Man</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="icon/favicon.png">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #000000;
+      overflow: hidden;
+    }
+    @font-face {
+      font-family: 'ArcadeR';
+      src: url('font/ARCADE_R.TTF');
+    }
+    #canvas-warning {
+      color: #ff0;
+      font-size: 1.5em;
+      font-family: monospace;
+      padding: 24px;
+      text-align: center;
+    }
+  </style>
+  <script>
+    window.addEventListener('error', function(e) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: 'diacov-pacman-error', message: e.message || 'Erro ao carregar Pac-Man' },
+            '*'
+          );
+        }
+      } catch (_) {}
+    });
+
+    window.addEventListener('keydown', function(e) {
+      if ([32, 37, 38, 39, 40].indexOf(e.keyCode) !== -1) {
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('load', function() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'diacov-pacman-ready' }, '*');
+        }
+      } catch (_) {}
+    });
+  </script>
+  <script src="pacman.js"></script>
+</head>
+<body oncontextmenu="return false;">
+  <div style="font-family: ArcadeR; position: absolute; opacity: 0; pointer-events: none;">.</div>
+  <canvas id="canvas"><div id="canvas-warning">Seu navegador não suporta HTML Canvas.</div></canvas>
+  <canvas id="atlas" style="display:none"></canvas>
+</body>
+</html>

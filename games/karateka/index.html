@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#060606">
+  <title>Karateka — HTML5</title>
+  <link rel="stylesheet" href="style.css?v=20261218-embed">
+  <script defer src="assets/motion.js"></script>
+  <script defer src="assets/art.js"></script>
+  <script defer src="assets/scene1.js"></script>
+  <script defer src="assets/scene2.js"></script>
+  <script defer src="assets/rooms.js"></script>
+  <script defer src="assets/campaign.js"></script>
+  <script defer src="assets/presentation.js"></script>
+  <script defer src="assets/special-mask.js"></script>
+  <script defer src="assets/special-character.js"></script>
+  <script defer src="assets/ending.js"></script>
+  <script defer src="assets/audio.js"></script>
+  <script defer src="assets/music.js"></script>
+  <script defer src="assets/movies.js?v=20261030-safari"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="combat.js"></script>
+  <script defer src="bitmap.js"></script>
+  <script defer src="characters.js"></script>
+  <script defer src="special-character.js"></script>
+  <script defer src="camera.js"></script>
+  <script defer src="hazards.js"></script>
+  <script defer src="battle.js"></script>
+  <script defer src="input.js"></script>
+  <script defer src="scenery1.js"></script>
+  <script defer src="scenery2.js"></script>
+  <script defer src="rooms.js"></script>
+  <script defer src="presentation.js"></script>
+  <script defer src="palette.js"></script>
+  <script defer src="stage1.js"></script>
+  <script defer src="stage2.js"></script>
+  <script defer src="stage3.js"></script>
+  <script defer src="stage4.js"></script>
+  <script defer src="campaign.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="noise.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="app.js?v=20261218-embed"></script>
+</head>
+<body oncontextmenu="return false;">
+  <div class="arcade" id="arcade">
+    <div class="bar">
+      <span id="scene-name">KARATEKA</span>
+      <span>1984 / ATARI → HTML5</span>
+    </div>
+    <div class="display">
+      <canvas id="game" width="320" height="240" tabindex="0" aria-label="Karateka"></canvas>
+      <video id="movie" playsinline preload="metadata" hidden aria-label="Karateka cinematic"></video>
+      <div id="overlay">
+        <h2 id="overlay-title">KARATEKA</h2>
+        <p id="overlay-text" data-t="welcome">Resgate Mariko do palácio de Akuma.</p>
+        <button id="start" class="primary" data-t="start">Jogar</button>
+        <button id="intro" data-t="intro">Introdução original</button>
+      </div>
+      <button id="skip" hidden data-t="skip">Pular cena →</button>
+    </div>
+    <div class="toolbar">
+      <button id="reset" data-t="reset">↺ Reiniciar</button>
+      <button id="pause" data-t="pause">Ⅱ Pausar</button>
+      <button id="mute" data-t="mute">♫ Som ligado</button>
+      <select id="tempo" aria-label="Velocidade">
+        <option value="8" data-t="slow">Lento · 8 passos/s</option>
+        <option value="12" selected data-t="normal">Normal · 12 passos/s</option>
+      </select>
+      <button id="fullscreen" data-t="fullscreen">⛶ Tela cheia</button>
+    </div>
+    <p id="status" role="status" data-t="ready">Espaço alterna postura. Q/A/Z soco, W/S/X chute, B reverência.</p>
+    <div class="touch" aria-label="Controles touch">
+      <div>
+        <button data-key="ArrowLeft">←</button>
+        <button data-key="Space" data-t="stance">POSTURA</button>
+        <button data-key="ArrowRight">→</button>
+        <button data-key="KeyB" data-t="bow">REVERÊNCIA</button>
+      </div>
+      <div>
+        <button data-key="KeyQ" data-t="punchHigh">Soco ↑</button>
+        <button data-key="KeyA" data-t="punchMid">Soco →</button>
+        <button data-key="KeyZ" data-t="punchLow">Soco ↓</button>
+      </div>
+      <div>
+        <button data-key="KeyW" data-t="kickHigh">Chute ↑</button>
+        <button data-key="KeyS" data-t="kickMid">Chute →</button>
+        <button data-key="KeyX" data-t="kickLow">Chute ↓</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

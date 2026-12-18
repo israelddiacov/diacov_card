@@ -1,0 +1,266 @@
+:root {
+  color-scheme: dark;
+  --ink: #eee8e7;
+  --muted: #a89da6;
+  --accent: #e6bd80;
+  --line: #423440;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #060606;
+  color: var(--ink);
+  font: 14px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.arcade {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #060606;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.bar,
+.toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1b141a;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.bar {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.display {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+}
+
+canvas#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+  aspect-ratio: auto;
+  outline: 0;
+}
+
+canvas#game:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.display video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #000000;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.display #overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: #0e0a12ce;
+  text-align: center;
+}
+
+.display #overlay h2 {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  margin: 0;
+  color: var(--accent);
+}
+
+.display #overlay p {
+  width: 100%;
+  font-size: 14px;
+  color: #d8cbd3;
+  margin: 6px 0 12px;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 7px 10px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  touch-action: none;
+}
+
+button:hover {
+  background: #493443;
+}
+
+.display #overlay button {
+  border: 1px solid #73556b;
+  background: #342436;
+  border-radius: 4px;
+  padding: 10px 18px;
+  font-size: 12px;
+}
+
+.display #overlay button.primary {
+  background: var(--accent);
+  color: #251c21;
+  border-color: var(--accent);
+  font-weight: bold;
+}
+
+#skip {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: #161219dc;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.toolbar {
+  padding: 4px 6px;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+
+.toolbar button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+.toolbar select#tempo {
+  flex: 0 1 auto;
+  padding: 5px 8px;
+  background: #120d13;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+}
+
+#status {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 5px 12px;
+  background: #110c12;
+  border-top: 1px solid #2b2029;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.touch {
+  flex: 0 0 auto;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: #140f15;
+  border-top: 1px solid var(--line);
+}
+
+.touch > div {
+  display: flex;
+  gap: 4px;
+}
+
+.touch button {
+  flex: 1;
+  min-height: 36px;
+  padding: 4px 6px;
+  background: #392b38;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 11px;
+  user-select: none;
+}
+
+.touch button:active {
+  background: var(--accent);
+  color: #140d09;
+  border-color: var(--accent);
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .touch {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .bar {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+  .toolbar button,
+  .toolbar select#tempo {
+    font-size: 10px;
+    padding: 6px 4px;
+  }
+  .display #overlay h2 {
+    font-size: 18px;
+  }
+  .display #overlay p {
+    font-size: 12px;
+  }
+  .display #overlay button {
+    padding: 8px 12px;
+  }
+  #status {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+
+.arcade:is(:fullscreen, :-webkit-full-screen) {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
